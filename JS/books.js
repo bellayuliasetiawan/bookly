@@ -1,3 +1,4 @@
+
 const isLoggedIn = localStorage.getItem("booklyLoggedIn") === "true";
 const activeUser = localStorage.getItem("booklyUser");
 
@@ -144,12 +145,14 @@ const booksData = {
 
 function attachLocalImageFallback(imgEl, basePath) {
     if (!imgEl || !basePath) return;
+
     const cleanBase = basePath.replace(/\.(jpg|jpeg|png|webp)$/i, "");
     const exts = [".jpg", ".jpeg", ".png", ".webp"];
     let attempt = 0;
 
     imgEl.onerror = function() {
         attempt++;
+
         if (attempt < exts.length) {
             imgEl.src = cleanBase + exts[attempt];
         } else {
@@ -166,13 +169,17 @@ window.openDetail = function(bookId) {
 
 function censorText(text, visibleStart = 2, visibleEnd = 0) {
     if (!text || text === "-") return "-";
+
     const str = String(text).trim();
+
     if (str.length <= visibleStart + visibleEnd) {
         return str.charAt(0) + "***";
     }
+
     const startPart = str.slice(0, visibleStart);
     const endPart = visibleEnd > 0 ? str.slice(-visibleEnd) : "";
     const starsCount = Math.max(3, str.length - visibleStart - visibleEnd);
+
     return startPart + "*".repeat(starsCount) + endPart;
 }
 
@@ -185,6 +192,7 @@ function getTodayDateStr() {
     const year = now.getFullYear();
     const month = String(now.getMonth() + 1).padStart(2, "0");
     const day = String(now.getDate()).padStart(2, "0");
+
     return `${year}-${month}-${day}`;
 }
 
@@ -201,6 +209,7 @@ function calculateLateInfo(returnDateStr, compareDateStr = getTodayDateStr()) {
             fine: diffDays * FINE_PER_DAY
         };
     }
+
     return {
         isLate: false,
         lateDays: 0,
@@ -213,12 +222,14 @@ function saveToLoanHistory(loanItem) {
     const lateInfo = calculateLateInfo(loanItem.returnDate, returnedDate);
 
     let history = JSON.parse(localStorage.getItem("loanHistory")) || [];
+
     history.unshift({
         ...loanItem,
         actualReturnDate: returnedDate,
         lateDays: lateInfo.lateDays,
         fine: lateInfo.fine
     });
+
     localStorage.setItem("loanHistory", JSON.stringify(history));
 }
 
@@ -235,6 +246,7 @@ window.returnBookFromCard = function(bookId) {
 
         let bookStocks = JSON.parse(localStorage.getItem("bookStocks")) || {};
         const currentStock = bookStocks[bookId] !== undefined ? bookStocks[bookId] : 5;
+
         bookStocks[bookId] = Math.min(5, currentStock + 1);
         localStorage.setItem("bookStocks", JSON.stringify(bookStocks));
 
@@ -244,6 +256,7 @@ window.returnBookFromCard = function(bookId) {
 
 window.deleteBookReview = function(bookId, reviewIndex) {
     const allReviews = JSON.parse(localStorage.getItem("bookReviews")) || {};
+
     if (allReviews[bookId]) {
         allReviews[bookId].splice(reviewIndex, 1);
         localStorage.setItem("bookReviews", JSON.stringify(allReviews));
@@ -255,41 +268,54 @@ document.addEventListener("DOMContentLoaded", () => {
     const MAX_STOCK = 5;
 
     const fixClickStyle = document.createElement("style");
+
     fixClickStyle.textContent = `
         .book-card, .book-card *, button, a, input, select, textarea {
             pointer-events: auto !important;
         }
+
         .book-card, button, a {
             cursor: pointer !important;
         }
+
         .hero-decoration {
             pointer-events: none !important;
         }
     `;
+
     document.head.appendChild(fixClickStyle);
 
     const navMenu = document.querySelector(".nav-menu");
+
     if (navMenu && !document.getElementById("logoutBtn")) {
         const logoutBtn = document.createElement("button");
+
         logoutBtn.id = "logoutBtn";
         logoutBtn.type = "button";
         logoutBtn.textContent = "Logout";
         logoutBtn.title = "Keluar dari Akun";
         logoutBtn.style.cssText = "margin-left: 8px; padding: 6px 12px; border-radius: 8px; border: 1px solid #9b5265; background: transparent; color: #9b5265; font-weight: bold; cursor: pointer; position: relative; z-index: 100;";
+
         logoutBtn.addEventListener("click", window.logoutBookly);
         navMenu.appendChild(logoutBtn);
     }
 
     const darkModeToggle = document.getElementById("darkModeToggle");
+
     if (localStorage.getItem("darkMode") === "enabled") {
         document.body.classList.add("dark-mode");
-        if (darkModeToggle) darkModeToggle.textContent = "☀️";
+
+        if (darkModeToggle) {
+            darkModeToggle.textContent = "☀️";
+        }
     }
 
     if (darkModeToggle) {
         darkModeToggle.addEventListener("click", () => {
             document.body.classList.toggle("dark-mode");
+
             const isDark = document.body.classList.contains("dark-mode");
+
             localStorage.setItem("darkMode", isDark ? "enabled" : "disabled");
             darkModeToggle.textContent = isDark ? "☀️" : "🌙";
         });
@@ -302,6 +328,7 @@ document.addEventListener("DOMContentLoaded", () => {
             bookStocks[id] = MAX_STOCK;
             localStorage.setItem("bookStocks", JSON.stringify(bookStocks));
         }
+
         return bookStocks[id];
     }
 
@@ -311,45 +338,68 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     let rawLoans = JSON.parse(localStorage.getItem("borrowedBooks")) || [];
-    const cleanedLoans = rawLoans.filter(book => book.borrowerName && book.borrowerName.trim() !== "" && book.borrowerName !== "-");
+
+    const cleanedLoans = rawLoans.filter(book =>
+        book.borrowerName &&
+        book.borrowerName.trim() !== "" &&
+        book.borrowerName !== "-"
+    );
+
     if (cleanedLoans.length !== rawLoans.length) {
         rawLoans.forEach(book => {
-            if (!book.borrowerName || book.borrowerName.trim() === "" || book.borrowerName === "-") {
+            if (
+                !book.borrowerName ||
+                book.borrowerName.trim() === "" ||
+                book.borrowerName === "-"
+            ) {
                 updateStock(book.id, getStock(book.id) + 1);
             }
         });
+
         localStorage.setItem("borrowedBooks", JSON.stringify(cleanedLoans));
     }
 
     document.querySelectorAll(".book-card").forEach(card => {
         card.style.cursor = "pointer";
         card.style.pointerEvents = "auto";
+
         const onclickAttr = card.getAttribute("onclick");
+
         if (onclickAttr && onclickAttr.includes("openDetail('")) {
             const match = onclickAttr.match(/openDetail\('([^']+)'\)/);
+
             if (match && match[1]) {
                 const id = match[1];
                 const imgEl = card.querySelector("img");
+
                 if (imgEl && booksData[id]) {
                     attachLocalImageFallback(imgEl, booksData[id].cover);
                     imgEl.src = booksData[id].cover;
                 }
+
                 card.addEventListener("click", () => window.openDetail(id));
+
                 const stok = getStock(id);
                 const stockBadge = document.createElement("p");
+
                 stockBadge.style.fontSize = "0.9em";
                 stockBadge.style.fontWeight = "bold";
                 stockBadge.style.color = stok > 0 ? "#4a7c59" : "#c0392b";
-                stockBadge.textContent = stok > 0 ? `📦 Stok: ${stok} / ${MAX_STOCK}` : `❌ Stok Habis`;
+                stockBadge.textContent = stok > 0
+                    ? `📦 Stok: ${stok} / ${MAX_STOCK}`
+                    : `❌ Stok Habis`;
+
                 card.appendChild(stockBadge);
             }
         }
     });
 
     const searchInput = document.getElementById("searchInput");
+
     if (searchInput) {
         searchInput.addEventListener("input", () => {
             const keyword = searchInput.value.toLowerCase();
+
             document.querySelectorAll(".book-card").forEach(card => {
                 const text = card.textContent.toLowerCase();
                 card.style.display = text.includes(keyword) ? "block" : "none";
@@ -357,51 +407,87 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    const genreButtons = document.querySelectorAll(".genre-filter button");
+    // ===== RECOMMENDATION PAGE =====
+    const genreButtons = document.querySelectorAll("#recGenreButtons button");
     const recommendationContainer = document.getElementById("recommendationContainer");
     const recEmptyText = document.getElementById("recEmptyText");
 
-    genreButtons.forEach(btn => {
-        btn.addEventListener("click", () => {
-            const selectedGenre = btn.getAttribute("data-genre");
+    if (recommendationContainer) {
+        genreButtons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                const selectedGenre = btn.getAttribute("data-genre");
 
-            if (recommendationContainer) {
+                genreButtons.forEach(button => {
+                    button.classList.remove("active");
+                });
+
+                btn.classList.add("active");
                 recommendationContainer.innerHTML = "";
-                if (recEmptyText) recEmptyText.style.display = "none";
+
+                if (recEmptyText) {
+                    recEmptyText.style.display = "none";
+                }
+
+                let totalBooks = 0;
 
                 Object.keys(booksData).forEach(id => {
                     const book = booksData[id];
+
                     if (book.genre.toLowerCase() === selectedGenre.toLowerCase()) {
+                        totalBooks++;
+
                         const stok = getStock(id);
                         const card = document.createElement("div");
+
                         card.className = "book-card";
-                        card.addEventListener("click", () => window.openDetail(id));
+
                         card.innerHTML = `
                             <div class="book-cover">
                                 <img src="${book.cover}" alt="${book.title}">
                             </div>
-                            <h3>${book.title}</h3>
-                            <p>${book.author}</p>
-                            <p>${book.rating}</p>
-                            <p style="font-weight: bold; color: #9b5265;">${book.age}</p>
-                            <p style="font-size: 0.9em; font-weight: bold; color: ${stok > 0 ? '#4a7c59' : '#c0392b'};">
-                                ${stok > 0 ? `📦 Stok: ${stok} / ${MAX_STOCK}` : `❌ Stok Habis`}
-                            </p>
+
+                            <div class="recommendation-info">
+                                <h3>${book.title}</h3>
+                                <p>${book.author}</p>
+                                <p>${book.rating}</p>
+
+                                <p class="recommendation-age">
+                                    ${book.age}
+                                </p>
+
+                                <p class="recommendation-stock"
+                                   style="color: ${stok > 0 ? '#4a7c59' : '#c0392b'};">
+                                    ${stok > 0
+                                        ? `📦 Stok: ${stok} / ${MAX_STOCK}`
+                                        : "❌ Stok Habis"}
+                                </p>
+                            </div>
                         `;
+
+                        card.addEventListener("click", () => {
+                            window.openDetail(id);
+                        });
+
                         attachLocalImageFallback(card.querySelector("img"), book.cover);
                         recommendationContainer.appendChild(card);
                     }
                 });
-            } else {
-                document.querySelectorAll(".book-card").forEach(card => {
-                    const text = card.textContent.toLowerCase();
-                    card.style.display = text.includes(selectedGenre.toLowerCase()) ? "block" : "none";
-                });
-            }
-        });
-    });
 
+                if (recEmptyText) {
+                    if (totalBooks === 0) {
+                        recEmptyText.textContent = "Belum ada buku untuk genre ini.";
+                        recEmptyText.style.display = "block";
+                    } else {
+                        recEmptyText.style.display = "none";
+                    }
+                }
+            });
+        });
+    }
+
+    // ===== DETAIL PAGE =====
     const detailTitle = document.getElementById("detailTitle");
+
     if (detailTitle) {
         const urlParams = new URLSearchParams(window.location.search);
         const bookId = urlParams.get("id") || "cantik-itu-luka";
@@ -409,8 +495,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (book) {
             const detailCoverEl = document.getElementById("detailCover");
+
             attachLocalImageFallback(detailCoverEl, book.cover);
             detailCoverEl.src = book.cover;
+
             document.getElementById("detailTitle").textContent = book.title;
             document.getElementById("detailAuthor").textContent = book.author;
             document.getElementById("detailRating").textContent = book.rating;
@@ -422,6 +510,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         function updateFavoriteBtn() {
             favorites = JSON.parse(localStorage.getItem("favoriteBooks")) || [];
+
             favoriteButton.textContent = favorites.includes(bookId)
                 ? "♥ Saved in Favorite"
                 : "♡ Add to Favorite";
@@ -429,14 +518,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (favoriteButton) {
             updateFavoriteBtn();
+
             favoriteButton.addEventListener("click", () => {
                 favorites = JSON.parse(localStorage.getItem("favoriteBooks")) || [];
+
                 const idx = favorites.indexOf(bookId);
+
                 if (idx !== -1) {
                     favorites.splice(idx, 1);
                 } else {
                     favorites.push(bookId);
                 }
+
                 localStorage.setItem("favoriteBooks", JSON.stringify(favorites));
                 updateFavoriteBtn();
             });
@@ -454,11 +547,13 @@ document.addEventListener("DOMContentLoaded", () => {
         function calculateReturnDate(startDateStr) {
             const date = new Date(startDateStr);
             date.setDate(date.getDate() + 7);
+
             return date.toISOString().split("T")[0];
         }
 
         if (borrowDateInput && returnDateInput && borrowButton) {
             const today = getTodayDateStr();
+
             borrowDateInput.value = today;
             returnDateInput.value = calculateReturnDate(today);
 
@@ -495,27 +590,35 @@ document.addEventListener("DOMContentLoaded", () => {
                     if (borrowerNameInput) borrowerNameInput.value = maskedName;
                     if (borrowerIdInput) borrowerIdInput.value = maskedId;
                     if (borrowerPhoneInput) borrowerPhoneInput.value = maskedPhone;
+
                     borrowDateInput.value = existingLoan.borrowDate;
                     returnDateInput.value = existingLoan.returnDate;
+
                     setInputsDisabled(true);
 
                     let lateHtml = "";
+
                     if (lateInfo.isLate) {
                         lateHtml = `<br><span style="color: #c0392b;">⚠️ Terlambat ${lateInfo.lateDays} Hari (Denda: ${formatRupiah(lateInfo.fine)})</span>`;
                     }
 
                     borrowStatus.innerHTML = `✅ Dipinjam oleh <b>${maskedName}</b> (${maskedId})<br>📅 ${existingLoan.borrowDate} s/d ${existingLoan.returnDate}${lateHtml}<br><small style="color:#666;">*Klik tombol "Kembalikan Buku" di bawah untuk membuka kembali form peminjaman.</small>`;
+
                     borrowButton.textContent = "🔄 Kembalikan Buku";
                     borrowButton.disabled = false;
                     borrowButton.style.opacity = "1";
+
                 } else if (currentStock <= 0) {
                     setInputsDisabled(true);
+
                     borrowStatus.textContent = "Maaf, stok buku ini sedang kosong.";
                     borrowButton.textContent = "Stok Habis";
                     borrowButton.disabled = true;
                     borrowButton.style.opacity = "0.6";
+
                 } else {
                     setInputsDisabled(false);
+
                     borrowButton.textContent = "📚 Pinjam Novel Ini";
                     borrowButton.disabled = false;
                     borrowButton.style.opacity = "1";
@@ -531,15 +634,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 if (index !== -1) {
                     const returnedItem = borrowedBooks[index];
+
                     saveToLoanHistory(returnedItem);
 
                     borrowedBooks.splice(index, 1);
                     localStorage.setItem("borrowedBooks", JSON.stringify(borrowedBooks));
+
                     updateStock(bookId, currentStock + 1);
+
                     if (borrowerNameInput) borrowerNameInput.value = "";
                     if (borrowerIdInput) borrowerIdInput.value = "";
                     if (borrowerPhoneInput) borrowerPhoneInput.value = "";
+
                     borrowStatus.textContent = "✅ Buku berhasil dikembalikan & tercatat di riwayat!";
+
                 } else {
                     if (currentStock <= 0) {
                         alert("Stok buku habis!");
@@ -569,6 +677,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     borrowedBooks.push(loanData);
                     localStorage.setItem("borrowedBooks", JSON.stringify(borrowedBooks));
+
                     updateStock(bookId, currentStock - 1);
                 }
 
@@ -584,6 +693,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         function renderReviews() {
             if (!reviewList) return;
+
             const allReviews = JSON.parse(localStorage.getItem("bookReviews")) || {};
             const bookReviews = allReviews[bookId] || [];
             const currentUser = localStorage.getItem("booklyUser") || "buku";
@@ -599,12 +709,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
             bookReviews.forEach((rev, index) => {
                 const stars = "⭐".repeat(Number(rev.rating));
+
                 const deleteBtnHtml = (rev.user === currentUser)
                     ? `<button type="button" onclick="deleteBookReview('${bookId}', ${index})" style="background: transparent; border: none; color: #c0392b; font-size: 0.85em; cursor: pointer; font-weight: bold;">🗑️ Hapus</button>`
                     : "";
 
                 const item = document.createElement("div");
+
                 item.style.cssText = "padding: 14px; margin-bottom: 12px; border-radius: 12px; border: 1px solid #e6b8c4; background-color: rgba(255, 255, 255, 0.05);";
+
                 item.innerHTML = `
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                         <div>
@@ -618,6 +731,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     </div>
                     <p style="margin: 0; line-height: 1.5;">${rev.comment}</p>
                 `;
+
                 reviewList.appendChild(item);
             });
         }
@@ -635,7 +749,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
                 const allReviews = JSON.parse(localStorage.getItem("bookReviews")) || {};
-                if (!allReviews[bookId]) allReviews[bookId] = [];
+
+                if (!allReviews[bookId]) {
+                    allReviews[bookId] = [];
+                }
 
                 allReviews[bookId].unshift({
                     user: localStorage.getItem("booklyUser") || "buku",
@@ -645,26 +762,35 @@ document.addEventListener("DOMContentLoaded", () => {
                 });
 
                 localStorage.setItem("bookReviews", JSON.stringify(allReviews));
-                if (reviewCommentInput) reviewCommentInput.value = "";
+
+                if (reviewCommentInput) {
+                    reviewCommentInput.value = "";
+                }
+
                 renderReviews();
             });
         }
     }
 
+    // ===== FAVORITE PAGE =====
     const favoriteContainer = document.getElementById("favoriteContainer");
     const emptyFavorite = document.getElementById("emptyFavorite");
 
     if (favoriteContainer) {
         const favorites = JSON.parse(localStorage.getItem("favoriteBooks")) || [];
+
         if (favorites.length > 0) {
             if (emptyFavorite) emptyFavorite.style.display = "none";
 
             favorites.forEach(id => {
                 const book = booksData[id];
+
                 if (book) {
                     const card = document.createElement("div");
+
                     card.className = "book-card";
                     card.addEventListener("click", () => window.openDetail(id));
+
                     card.innerHTML = `
                         <div class="book-cover">
                             <img src="${book.cover}" alt="${book.title}">
@@ -673,6 +799,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         <p>${book.author}</p>
                         <p>${book.rating}</p>
                     `;
+
                     attachLocalImageFallback(card.querySelector("img"), book.cover);
                     favoriteContainer.appendChild(card);
                 }
@@ -680,6 +807,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    // ===== BORROWED BOOK PAGE =====
     const borrowedContainer = document.getElementById("borrowedContainer");
     const emptyBorrowed = document.getElementById("emptyBorrowed");
 
@@ -694,7 +822,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 const maskedId = censorText(book.borrowerId, 2, 2);
                 const maskedPhone = censorText(book.borrowerPhone, 4, 2);
                 const lateInfo = calculateLateInfo(book.returnDate);
-                const coverSrc = (booksData[book.id] && booksData[book.id].cover) ? booksData[book.id].cover : book.cover;
+
+                const coverSrc = (booksData[book.id] && booksData[book.id].cover)
+                    ? booksData[book.id].cover
+                    : book.cover;
 
                 const statusBadgeHtml = lateInfo.isLate
                     ? `<div style="margin: 8px 0; padding: 6px 8px; border-radius: 8px; background-color: rgba(192, 57, 43, 0.15); border: 1px solid #c0392b; color: #ff6b6b; font-size: 0.85em; font-weight: bold;">
@@ -706,7 +837,9 @@ document.addEventListener("DOMContentLoaded", () => {
                        </div>`;
 
                 const card = document.createElement("div");
+
                 card.className = "book-card";
+
                 card.innerHTML = `
                     <div class="book-cover" onclick="openDetail('${book.id}')">
                         <img src="${coverSrc}" alt="${book.title}">
@@ -724,12 +857,14 @@ document.addEventListener("DOMContentLoaded", () => {
                         🔄 Kembalikan Buku
                     </button>
                 `;
+
                 attachLocalImageFallback(card.querySelector("img"), coverSrc);
                 borrowedContainer.appendChild(card);
             });
         }
     }
 
+    // ===== LOAN HISTORY PAGE =====
     const historyContainer = document.getElementById("historyContainer");
     const emptyHistory = document.getElementById("emptyHistory");
 
@@ -742,7 +877,10 @@ document.addEventListener("DOMContentLoaded", () => {
             loanHistory.forEach(item => {
                 const maskedName = censorText(item.borrowerName, 2, 0);
                 const maskedId = censorText(item.borrowerId, 2, 2);
-                const coverSrc = (booksData[item.id] && booksData[item.id].cover) ? booksData[item.id].cover : item.cover;
+
+                const coverSrc = (booksData[item.id] && booksData[item.id].cover)
+                    ? booksData[item.id].cover
+                    : item.cover;
 
                 const historyBadge = item.lateDays > 0
                     ? `<span style="display: inline-block; margin: 6px 0; padding: 4px 8px; border-radius: 6px; background-color: rgba(192, 57, 43, 0.15); color: #ff6b6b; font-size: 0.82em; font-weight: bold;">
@@ -753,8 +891,10 @@ document.addEventListener("DOMContentLoaded", () => {
                        </span>`;
 
                 const card = document.createElement("div");
+
                 card.className = "book-card";
                 card.addEventListener("click", () => window.openDetail(item.id));
+
                 card.innerHTML = `
                     <div class="book-cover">
                         <img src="${coverSrc}" alt="${item.title}">
@@ -768,6 +908,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <p style="font-size: 0.85em;">⏳ Tenggat: <b>${item.returnDate}</b></p>
                     <p style="font-size: 0.85em; color: #52b788;">✅ Dikembalikan: <b>${item.actualReturnDate}</b></p>
                 `;
+
                 attachLocalImageFallback(card.querySelector("img"), coverSrc);
                 historyContainer.appendChild(card);
             });
