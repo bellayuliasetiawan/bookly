@@ -380,3 +380,132 @@ body.dark-mode .dark-btn {
     background-color: #3a2d33;
     color: #ffd166;
 }
+
+
+/* ===== RECOMMENDATION PAGE ===== */
+
+#recGenreButtons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 25px auto 30px;
+}
+
+#recGenreButtons button {
+    padding: 10px 22px;
+    border: 1px solid #d99aaa;
+    border-radius: 25px;
+    background-color: #fff;
+    color: #9b5265;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s ease;
+}
+
+#recGenreButtons button:hover,
+#recGenreButtons button.active {
+    background-color: #9b5265;
+    color: white;
+    transform: translateY(-2px);
+}
+
+#recommendationContainer {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 24px;
+    width: 100%;
+    margin: 25px auto;
+    align-items: stretch;
+}
+
+#recommendationContainer .book-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+    overflow: hidden;
+    cursor: pointer;
+    border-radius: 15px;
+}
+
+#recommendationContainer .book-cover {
+    width: 100%;
+    height: 250px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+#recommendationContainer .book-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+#recommendationContainer .recommendation-info {
+    padding: 12px 15px 16px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+#recommendationContainer .recommendation-info h3 {
+    font-size: 17px;
+    margin: 5px 0 8px;
+    line-height: 1.4;
+}
+
+#recommendationContainer .recommendation-info p {
+    font-size: 13px;
+    margin: 5px 0;
+    line-height: 1.5;
+}
+
+#recommendationContainer .recommendation-age {
+    color: #9b5265;
+    font-weight: bold;
+}
+
+#recommendationContainer .recommendation-stock {
+    font-weight: bold;
+    margin-top: auto;
+    padding-top: 8px;
+}
+
+#recEmptyText {
+    text-align: center;
+    margin: 25px 0;
+    color: #9b5265;
+}
+
+/* Tampilan layar kecil */
+@media (max-width: 600px) {
+    #recommendationContainer {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    #recommendationContainer .book-cover {
+        height: 190px;
+    }
+
+    #recommendationContainer .recommendation-info {
+        padding: 10px;
+    }
+
+    #recommendationContainer .recommendation-info h3 {
+        font-size: 14px;
+    }
+
+    #recGenreButtons {
+        gap: 8px;
+    }
+
+    #recGenreButtons button {
+        padding: 8px 14px;
+        font-size: 12px;
+    }
+}
