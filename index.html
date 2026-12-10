@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 
@@ -6,6 +7,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BOOKLY - Rekomendasi Novel</title>
     <link rel="stylesheet" href="CSS/style.css">
+
+    <script>
+        const isLoggedIn = localStorage.getItem("booklyLoggedIn") === "true";
+        const activeUser = localStorage.getItem("booklyUser");
+
+        if (!isLoggedIn || activeUser !== "buku") {
+            window.location.replace("login.html");
+        }
+    </script>
 </head>
 
 <body>
@@ -203,5 +213,4 @@
     <script src="JS/books.js"></script>
 
 </body>
-
 </html>
